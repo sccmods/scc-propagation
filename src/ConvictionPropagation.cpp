@@ -249,7 +249,8 @@ void Calibrate() {
     int zi = !used[0] ? 0 : !used[1] ? 1 : 2;
     g_map.axis[2] = zi;
     g_map.scale = static_cast<float>(scaleSum / scaleN);
-    // Z: measured when the pawn climbed enough, else the sign that keeps the axes' handedness.
+    // Z: measured when the pawn climbed enough, else the sign that flips the axes' handedness: Dare negates z
+    // for X3DAudio (listener 0xB81AD6, emitter 0xB81708), a mirror.
     if (dP2[2] > 200.0 * 200.0 && dL2[zi] > 0 && fabs(dLdP[zi][2] / sqrt(dL2[zi] * dP2[2])) > 0.7) {
         g_map.sign[2] = dLdP[zi][2] > 0 ? 1.0f : -1.0f;
     } else {
@@ -258,7 +259,7 @@ void Calibrate() {
         m[2][zi] = 1.0f;
         float det = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
                     m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
-        g_map.sign[2] = det > 0 ? 1.0f : -1.0f;
+        g_map.sign[2] = det > 0 ? -1.0f : 1.0f;
     }
     // Origin: the mean of pawn - mapped listener. The listener is the camera, a metre or two off the pawn;
     // within 4 m the origins are taken as the same.
@@ -756,7 +757,11 @@ void TraceWalls(BYTE* level, BYTE* pawn, const float* ear) {
     for (Src& s : g_src) {
         if (n >= kTracesPerTick) break;
         if (!s.panner || now - s.seenMs > 300 || s.dist < 0.0f) continue;
-        if (s.dist < kNear) {
+        // Near the listener (camera) or the pawn (own gear, footsteps): never behind a wall.
+        float w[3];
+        ToWorld(s.em, w);
+        float px = w[0] - ear[0], py = w[1] - ear[1], pz = w[2] - ear[2];
+        if (s.dist < kNear || px * px + py * py + pz * pz < kNear * kNear * 1e4f) {
             s.occTarget = 0.0f;
             if (s.occ < 0.0f) s.occ = 0.0f;
             continue;
@@ -764,7 +769,7 @@ void TraceWalls(BYTE* level, BYTE* pawn, const float* ear) {
         if (s.dist > kFar || (s.traceMs && now - s.traceMs < kRetraceMs)) continue;
         Job& j = jobs[n++];
         j.panner = s.panner;
-        ToWorld(s.em, j.world);
+        memcpy(j.world, w, sizeof(w));
         j.ray = s.traceMs ? s.rayNext : 0;
         s.traceMs = now;
     }
