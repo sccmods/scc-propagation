@@ -13,7 +13,6 @@ da=LYDUDBREDELSE
 ru=РАСПРОСТРАНЕНИЕ ЗВУКА
 uk=ПОШИРЕННЯ ЗВУКУ
 zh=声音传播
-ar=انتشار الصوت
 
 en=Walls muffle sounds, distance dulls them, far sounds arrive late.
 fr=Les murs étouffent les sons, la distance les atténue, les sons lointains arrivent en retard.
@@ -27,7 +26,6 @@ da=Vægge dæmper lyde, afstand gør dem matte, fjerne lyde kommer forsinket.
 ru=Стены глушат звуки, расстояние смягчает их, дальние звуки приходят с опозданием.
 uk=Стіни глушать звуки, відстань їх притуплює, далекі звуки доходять із запізненням.
 zh=墙壁使声音发闷，距离使其减弱，远处的声音延迟到达。
-ar=الجدران تكتم الأصوات، والمسافة تخففها، والأصوات البعيدة تصل متأخرة.
 
 en=SUBTLE
 fr=SUBTIL
@@ -41,7 +39,6 @@ da=DISKRET
 ru=МЯГКИЙ
 uk=М’ЯКЕ
 zh=柔和
-ar=خفيف
 
 en=Walls and distance only take the edge off.
 fr=Murs et distance ne font qu'adoucir les sons.
@@ -55,7 +52,6 @@ da=Vægge og afstand tager kun toppen af.
 ru=Стены и расстояние лишь слегка смягчают звук.
 uk=Стіни й відстань лише трохи пом’якшують звук.
 zh=墙壁和距离只让声音稍弱一些。
-ar=الجدران والمسافة تخفف الحدة فقط.
 
 en=REALISTIC
 fr=RÉALISTE
@@ -69,7 +65,6 @@ da=REALISTISK
 ru=РЕАЛИЗМ
 uk=РЕАЛІЗМ
 zh=写实
-ar=واقعي
 
 en=Sound behaves as it does in air.
 fr=Le son se comporte comme dans l'air.
@@ -83,7 +78,6 @@ da=Lyd opfører sig, som den gør i luft.
 ru=Звук ведет себя как в реальном воздухе.
 uk=Звук поводиться, як у повітрі.
 zh=声音如在真实空气中一样传播。
-ar=يتصرف الصوت كما في الهواء.
 
 en=STRONG
 fr=FORT
@@ -97,7 +91,6 @@ da=STÆRK
 ru=СИЛЬНЫЙ
 uk=СИЛЬНЕ
 zh=强烈
-ar=قوي
 
 en=Walls block most of a sound.
 fr=Les murs bloquent l'essentiel d'un son.
@@ -111,7 +104,6 @@ da=Vægge blokerer det meste af en lyd.
 ru=Стены поглощают большую часть звука.
 uk=Стіни глушать більшу частину звуку.
 zh=墙壁阻挡大部分声音。
-ar=الجدران تحجب معظم الصوت.
 
 en=WALLS
 fr=MURS
@@ -125,7 +117,6 @@ da=VÆGGE
 ru=СТЕНЫ
 uk=СТІНИ
 zh=墙壁
-ar=الجدران
 
 en=OFF
 fr=DÉSACTIVÉ
@@ -139,7 +130,6 @@ da=FRA
 ru=ВЫКЛ
 uk=ВИМКНЕНО
 zh=关闭
-ar=إيقاف
 
 en=How much quieter a sound is behind a wall.
 fr=À quel point un son est plus faible derrière un mur.
@@ -153,7 +143,6 @@ da=Hvor meget svagere en lyd er bag en væg.
 ru=Насколько тише звук за стеной.
 uk=Наскільки тихіший звук за стіною.
 zh=墙后声音减弱的程度。
-ar=مقدار انخفاض الصوت خلف الجدار.
 
 en=WALL MUFFLING
 fr=ÉTOUFFEMENT DES MURS
@@ -167,7 +156,6 @@ da=VÆGDÆMPNING
 ru=ГЛУШЕНИЕ СТЕНАМИ
 uk=ПРИГЛУШЕННЯ СТІНАМИ
 zh=墙壁闷音
-ar=كتم الجدران
 
 en=How muffled a sound is behind a wall.
 fr=À quel point un son est étouffé derrière un mur.
@@ -181,7 +169,6 @@ da=Hvor dæmpet en lyd lyder bag en væg.
 ru=Насколько приглушен звук за стеной.
 uk=Наскільки приглушений звук за стіною.
 zh=墙后声音的沉闷程度。
-ar=مدى كتم الصوت خلف الجدار.
 
 en=AIR
 fr=AIR
@@ -195,7 +182,6 @@ da=LUFT
 ru=ВОЗДУХ
 uk=ПОВІТРЯ
 zh=空气
-ar=الهواء
 
 en=How much distance dulls a sound.
 fr=À quel point la distance atténue un son.
@@ -209,7 +195,6 @@ da=Hvor meget afstand gør en lyd mat.
 ru=Насколько расстояние смягчает звук.
 uk=Наскільки відстань притуплює звук.
 zh=距离使声音衰减的程度。
-ar=مقدار تخفيف المسافة للصوت.
 
 en=SPEED OF SOUND
 fr=VITESSE DU SON
@@ -223,7 +208,6 @@ da=LYDENS HASTIGHED
 ru=СКОРОСТЬ ЗВУКА
 uk=ШВИДКІСТЬ ЗВУКУ
 zh=声速
-ar=سرعة الصوت
 
 en=Far sounds arrive late.
 fr=Les sons lointains arrivent en retard.
@@ -237,4 +221,3 @@ da=Fjerne lyde kommer forsinket.
 ru=Дальние звуки приходят с опозданием.
 uk=Далекі звуки доходять із запізненням.
 zh=远处的声音延迟到达。
-ar=الأصوات البعيدة تصل متأخرة.
