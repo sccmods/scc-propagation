@@ -1,4 +1,5 @@
-// ConvictionPropagation - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe 1.04).
+// ConvictionPropagation - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe:
+// retail 1.04 and the Ubisoft Connect 2015 build; the addresses in comments are retail).
 //
 // Positioned sounds travel like sound in air: a wall between the listener and the sound quietens and muffles it,
 // distance takes away its highs, and it arrives late at 343 m/s.
@@ -43,48 +44,72 @@ using scc::ReadFloat;
 namespace {
 
 // ---------------------------------------------------------------------------------------------
-// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR)
+// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR). Comments give retail 1.04
+// addresses; ResolveAddresses picks the running build's (0 = unknown build).
 // ---------------------------------------------------------------------------------------------
-constexpr DWORD IAT_X3DCalculate = 0x00F29B18;
-constexpr DWORD IAT_CoCreateInstance = 0x00F29C0C;
-constexpr DWORD VT_DareVoice = 0x0115B320;
+DWORD IAT_X3DCalculate = 0;
+DWORD IAT_CoCreateInstance = 0;
+DWORD VT_DareVoice = 0;
 constexpr DWORD SLOT_ApplyPanner = 0x0C;
-constexpr DWORD FN_ApplyPanner = 0x00BA6420;     // void __thiscall(voice, panner)
+DWORD FN_ApplyPanner = 0;                        // void __thiscall(voice, panner)
 constexpr DWORD DV_Voice = 0x0C;                 // IXAudio2SourceVoice* (0xBA65FA)
 constexpr DWORD PAN_Emitter = 0x5C;              // X3DAUDIO_EMITTER (0xB8172D)
-constexpr DWORD VT_GameEngine = 0x010B7FEC;
+DWORD VT_GameEngine = 0;
 constexpr DWORD SLOT_Tick = 0x5C;
-constexpr DWORD FN_Tick = 0x0079F0D9;
-constexpr DWORD FN_LocalController = 0x00796F8A; // APlayerController* __thiscall(engine)
-constexpr DWORD FN_GetAIManager = 0x005817C7;
+DWORD FN_Tick = 0;
+DWORD FN_LocalController = 0;                    // APlayerController* __thiscall(engine)
+DWORD FN_GetAIManager = 0;
 constexpr DWORD AIM_LevelInfo = 0x130;
 constexpr DWORD PC_Pawn = 0x388;
 constexpr DWORD ACTOR_Flags64 = 0x64;            // 0x100000 player pawn
 constexpr DWORD ACTOR_Location = 0x94;
 constexpr DWORD ACTOR_XLevel = 0x134;            // ULevel* (0x5712EE)
-constexpr DWORD FN_SingleLineCheck = 0x007D7553; // thiscall(level, hit, src, end, start, flags, tag, extent), 0 = hit
-constexpr DWORD FN_CheckResultInit = 0x00486B6A; // FCheckResult constructor
-constexpr DWORD TRACE_Tag = 0x01001DC0;          // "GameNoInfo", as the game passes it
-constexpr DWORD TRACE_ZeroExtent = 0x01408050;
+DWORD FN_SingleLineCheck = 0;                    // thiscall(level, hit, src, end, start, flags, tag, extent), 0 = hit
+DWORD FN_CheckResultInit = 0;                    // FCheckResult constructor
+DWORD TRACE_Tag = 0;                             // "GameNoInfo", as the game passes it
+DWORD TRACE_ZeroExtent = 0;
 constexpr DWORD TRACE_Flags = 0x08400004;        // world geometry (weapon / takedown checks: 0x5438AA, 0x75B967)
+DWORD SIG_X3DEmitter = 0, SIG_X3DCall = 0, SIG_SetMatrix = 0, SIG_DareVoice = 0, SIG_PawnTrace = 0;
+
+void ResolveAddresses() {  //                retail 1.04   Ubisoft 2015
+    IAT_X3DCalculate = scc::VA(0x00F29B18, 0x00F29B1C);  // Ubisoft: 0xF29B18 is X3DAudioInitialize
+    IAT_CoCreateInstance = scc::VA(0x00F29C0C, 0x00F29C10);
+    VT_DareVoice = scc::VA(0x0115B320, 0x0115B2E8);
+    FN_ApplyPanner = scc::VA(0x00BA6420, 0x00BA6890);
+    VT_GameEngine = scc::VA(0x010B7FEC, 0x010B8044);
+    FN_Tick = scc::VA(0x0079F0D9, 0x0079F601);
+    FN_LocalController = scc::VA(0x00796F8A, 0x00797210);
+    FN_GetAIManager = scc::VA(0x005817C7, 0x00581D3F);
+    FN_SingleLineCheck = scc::VA(0x007D7553, 0x007D794A);
+    FN_CheckResultInit = scc::VA(0x00486B6A, 0x0048708F);
+    TRACE_Tag = scc::VA(0x01001DC0, 0x01001DF8);
+    TRACE_ZeroExtent = scc::VA(0x01408050, 0x01409110);
+    SIG_X3DEmitter = scc::VA(0x00B8172B, 0x00B8221B);
+    SIG_X3DCall = scc::VA(0x00B8173E, 0x00B8222E);
+    SIG_SetMatrix = scc::VA(0x00BA65B8, 0x00BA6A28);
+    SIG_DareVoice = scc::VA(0x00BA6387, 0x00BA67F7);
+    SIG_PawnTrace = scc::VA(0x005712EE, 0x00571837);
+}
 
 struct Sig {
-    DWORD va;
-    const char* hex;
+    const DWORD* va;
+    const char* hex;     // retail 1.04
+    const char* hexUbi;  // Ubisoft 2015 (rel32 / absolute operands differ), null = same as retail
     const char* what;
 };
 const Sig kSigs[] = {
-    {0x00B8172B, "6A 01 8D 4E 5C 51", "X3DAudioCalculate: emitter = panner+0x5C"},
-    {0x00B8173E, "FF 15 18 9B F2 00", "X3DAudioCalculate call"},
-    {FN_ApplyPanner, "83 EC 30 53 56 8B 74 24 3C 57 8B F9 8B 87 C4 00 00 00 83 F8 02", "Dare voice: apply panner"},
-    {0x00BA65B8, "8D 4F D0 E8 70 FD FF FF", "Dare voice: set output matrix"},
-    {0x00BA6387, "8B 46 3C 8B 10 8B 52 40", "Dare voice: IXAudio2 voice at +0x3C"},
-    {FN_Tick, "55 8D 6C 24 8C 81 EC 0C 01 00 00 53 56 57 33 FF", "UGameEngine::Tick"},
-    {FN_LocalController, "8B 81 9C 01 00 00 56 33 F6 3B C6 75", "GetLocalController"},
-    {FN_GetAIManager, "E8 69 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3", "AIManager accessor"},
-    {0x005712EE, "8B 8E 34 01 00 00 BB 50 80 40 01", "pawn XLevel, zero extent"},
-    {FN_SingleLineCheck, "55 8B EC 83 EC 0C 53 56 57 8B F1 E8", "ULevel::SingleLineCheck"},
-    {FN_CheckResultInit, "0F 57 C0 8B C1 33 C9 89 08", "FCheckResult()"},
+    {&SIG_X3DEmitter, "6A 01 8D 4E 5C 51", nullptr, "X3DAudioCalculate: emitter = panner+0x5C"},
+    {&SIG_X3DCall, "FF 15 18 9B F2 00", "FF 15 1C 9B F2 00", "X3DAudioCalculate call"},
+    {&FN_ApplyPanner, "83 EC 30 53 56 8B 74 24 3C 57 8B F9 8B 87 C4 00 00 00 83 F8 02", nullptr, "Dare voice: apply panner"},
+    {&SIG_SetMatrix, "8D 4F D0 E8 70 FD FF FF", nullptr, "Dare voice: set output matrix"},
+    {&SIG_DareVoice, "8B 46 3C 8B 10 8B 52 40", nullptr, "Dare voice: IXAudio2 voice at +0x3C"},
+    {&FN_Tick, "55 8D 6C 24 8C 81 EC 0C 01 00 00 53 56 57 33 FF", nullptr, "UGameEngine::Tick"},
+    {&FN_LocalController, "8B 81 9C 01 00 00 56 33 F6 3B C6 75", nullptr, "GetLocalController"},
+    {&FN_GetAIManager, "E8 69 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3", "E8 65 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3",
+     "AIManager accessor"},
+    {&SIG_PawnTrace, "8B 8E 34 01 00 00 BB 50 80 40 01", "8B 8E 34 01 00 00 BB 10 91 40 01", "pawn XLevel, zero extent"},
+    {&FN_SingleLineCheck, "55 8B EC 83 EC 0C 53 56 57 8B F1 E8", nullptr, "ULevel::SingleLineCheck"},
+    {&FN_CheckResultInit, "0F 57 C0 8B C1 33 C9 89 08", nullptr, "FCheckResult()"},
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -402,7 +427,7 @@ void __cdecl Hook_X3DCalculate(const BYTE* inst, const BYTE* lis, BYTE* em, UINT
 // ---------------------------------------------------------------------------------------------
 // Hooks: Dare voice <- panner (any thread): the voice's low-pass
 // ---------------------------------------------------------------------------------------------
-ApplyFn g_applyNext = reinterpret_cast<ApplyFn>(FN_ApplyPanner);
+ApplyFn g_applyNext = nullptr;  // FN_ApplyPanner or another mod's hook (Install)
 
 float FilterFreq(float hz, UINT32 rate) {
     if (hz >= kOpen || !rate) return 1.0f;
@@ -726,7 +751,7 @@ HRESULT __stdcall Hook_CoCreateInstance(REFCLSID clsid, LPUNKNOWN outer, DWORD c
 // ---------------------------------------------------------------------------------------------
 // Game thread: mapping samples and wall traces
 // ---------------------------------------------------------------------------------------------
-TickFn g_tickNext = reinterpret_cast<TickFn>(FN_Tick);
+TickFn g_tickNext = nullptr;  // FN_Tick or another mod's hook (Install)
 inline DWORD U32(BYTE* p, DWORD off) { return *reinterpret_cast<DWORD*>(p + off); }
 inline BYTE* PTR(BYTE* p, DWORD off) { return reinterpret_cast<BYTE*>(U32(p, off)); }
 
@@ -865,10 +890,18 @@ bool Install() {
         Log("Unexpected image base; disabled");
         return false;
     }
+    int build = scc::GameBuild();
+    Log("Game build: %s", scc::BuildName(build));
+    ResolveAddresses();
+    if (!FN_Tick) {
+        Log("Not available on %s", scc::BuildName(build));
+        return false;
+    }
+    bool ubi = build == scc::BUILD_UBI2015;
     bool ok = true;
     for (const Sig& s : kSigs) {
-        if (!CheckBytes(s.va, s.hex)) {
-            Log("Signature mismatch at %08lX (%s)", s.va, s.what);
+        if (!CheckBytes(*s.va, ubi && s.hexUbi ? s.hexUbi : s.hex)) {
+            Log("Signature mismatch at %08lX (%s)", *s.va, s.what);
             ok = false;
         }
     }
