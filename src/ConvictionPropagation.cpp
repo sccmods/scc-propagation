@@ -159,9 +159,9 @@ constexpr UINT32 X3D_MATRIX = 1;
 // Config
 // ---------------------------------------------------------------------------------------------
 struct Config {
-    float walls = 12.0f;   // dB at full occlusion
-    float muffle = 100.0f; // %
-    float air = 100.0f;    // % of real air absorption
+    float walls = 6.0f;   // dB at full occlusion
+    float muffle = 50.0f; // %
+    float air = 50.0f;    // % of real air absorption
     bool delay = true;
     bool log = true;
 };
@@ -172,9 +172,9 @@ float Clamp(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v;
 
 void LoadConfig() {
     snprintf(g_ini, sizeof(g_ini), "%s\\ConvictionPropagation.ini", g_dir);
-    g_cfg.walls = Clamp(ReadFloat("MAIN", "Walls", 12.0f), 0.0f, 60.0f);
-    g_cfg.muffle = Clamp(ReadFloat("MAIN", "Muffle", 100.0f), 0.0f, 100.0f);
-    g_cfg.air = Clamp(ReadFloat("MAIN", "Air", 100.0f), 0.0f, 1000.0f);
+    g_cfg.walls = Clamp(ReadFloat("MAIN", "Walls", 6.0f), 0.0f, 60.0f);
+    g_cfg.muffle = Clamp(ReadFloat("MAIN", "Muffle", 50.0f), 0.0f, 100.0f);
+    g_cfg.air = Clamp(ReadFloat("MAIN", "Air", 50.0f), 0.0f, 1000.0f);
     g_cfg.delay = GetPrivateProfileIntA("MAIN", "Delay", 1, g_ini) != 0;
     g_cfg.log = GetPrivateProfileIntA("MAIN", "Log", 1, g_ini) != 0;
 }
