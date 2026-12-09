@@ -1,6 +1,6 @@
 # SOUND PROPAGATION
 
-Uses SUBTLE by default: walls 6 dB, wall muffling 50%, air 50%, speed-of-sound delay on.
+Uses SUBTLE by default: walls 6 dB, wall muffling 20%, air 20%, speed-of-sound delay on.
 
 Sounds from places in the level travel like sound in air. A wall, floor or door between you and a sound
 makes it quieter and muffled, distance takes away its highs, and far sounds arrive late, at 343 m/s.
