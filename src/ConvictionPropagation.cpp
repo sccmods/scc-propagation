@@ -897,7 +897,7 @@ bool Install() {
         Log("Not available on %s", scc::BuildName(build));
         return false;
     }
-    bool ubi = build == scc::BUILD_UBI2015;
+    bool ubi = scc::UbiLayout(build);
     bool ok = true;
     for (const Sig& s : kSigs) {
         if (!CheckBytes(*s.va, ubi && s.hexUbi ? s.hexUbi : s.hex)) {
